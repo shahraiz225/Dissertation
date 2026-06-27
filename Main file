@@ -1,0 +1,17 @@
+endowment = 10
+Multiplier = 3
+Rounds = 10
+
+Sent_amount = int(input("Player_A choses amount :"))
+
+
+
+
+Returned_amount = int(input("Player_B chooses return amount:"))
+
+
+
+Payoff_A = (endowment - Sent_amount) + Returned_amount
+Payoff_B = Recieved_amount - Returned_amount
+
+print(Payoff_A, Payoff_B)
