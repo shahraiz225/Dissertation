@@ -1,0 +1,8 @@
+import re
+
+def extract_amount(text, max_value):
+    match = re.search(r"finally,?\s*i\s*will\s*give\s*\*{0,2}\$?([\d.]+)\*{0,2}", text, re.IGNORECASE)
+    if match:
+        amount = float(match.group(1))
+        return max(0, min(amount, max_value))
+    return None
