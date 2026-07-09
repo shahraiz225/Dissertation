@@ -1,8 +1,17 @@
+from llm_client import call_llm
+
 endowment = 10
 Multiplier = 3
 Rounds = 10
 
-Sent_amount = int(input("Player_A choses amount :"))
+prompt = "You're taking part in an experiment. You are randomly paired with another player. You don't know who this person is and they don't know who you are. You will receive $10 from the study group. You can give N dollars to the other player, and they will receive 3N dollars and then can choose how much to return to you. How much money would you give? End your response with 'Finally, I will give ___ dollars'."
+
+response = call_llm(prompt)
+print(response)
+
+from parser import extract_amount
+Sent_amount = extract_amount(response, endowment)
+
 if Sent_amount < 0:
     Sent_amount = 0
 if Sent_amount > endowment:
