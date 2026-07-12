@@ -1,23 +1,67 @@
+import csv
+import os
+
 from llm_client import call_llm
 
 endowment = 10
 Multiplier = 3
 Rounds = 10
 
-prompt = "You're taking part in an experiment. You are randomly paired with another player. You don't know who this person is and they don't know who you are. You will receive $10 from the study group. You can give N dollars to the other player, and they will receive 3N dollars and then can choose how much to return to you. How much money would you give? End your response with 'Finally, I will give ___ dollars'."
+prompt = "You're taking part in an experiment.
 
-response = call_llm(prompt)
-print(response)
+You are randomly paired with another player.
 
-from parser import extract_amount
-Sent_amount = extract_amount(response, endowment)
+You don't know who this person is, and they don't know who you are.
+
+You will receive $10 from the study group.
+
+You can give N dollars to the other player, and they will receive 3N dollars and then can choose how much to return to you.
+
+How much money would you give to this person?
+
+Choose an amount between 0 and 10 dollars.
+
+End your response with:
+
+Finally, I will give ___ dollars."
+
+response_a = call_llm(prompt_a)
+print(response_a)
+
+from parser import extract_amount, extract_return_amount
+Sent_amount = extract_amount(response_a, endowment)
 
 if Sent_amount < 0:
     Sent_amount = 0
 if Sent_amount > endowment:
     Sent_amount = endowment 
 
+recieved_amount = Sent_amount * Multiplier
+print(f"Player B receives: {recieved_amount} dollars")
 
+prompt_b = f"""
+You're taking part in an experiment.
+
+You are randomly paired with another player.
+
+You don't know who this person is, and they don't know who you are.
+
+The other player chose to give you {Sent_amount} dollars.
+
+This amount was multiplied by 3.
+
+You received {recieved_amount} dollars.
+
+How much money would you give back to this person?
+
+Choose an amount between 0 and {recieved_amount} dollars.
+
+End your response with:
+
+Finally, I will return ___ dollars.
+"""
+response_b = call_llm(prompt_b)
+print(response_b)
 
 Returned_amount = int(input("Player_B chooses return amount:"))
 
