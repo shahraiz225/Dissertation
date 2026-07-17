@@ -74,4 +74,12 @@ if Returned_amount > Recieved_amount:
 Payoff_A = (endowment - Sent_amount) + Returned_amount
 Payoff_B = Recieved_amount - Returned_amount
 
-print(Payoff_A, Payoff_B)
+file_exists = os.path.isfile("results.csv")
+
+with open("results.csv", "a", newline="") as f:
+    writer = csv.writer(f)
+    if not file_exists:
+        writer.writerow(["sent_amount", "received_amount", "returned_amount", "payoff_a", "payoff_b"])
+    writer.writerow([Sent_amount, recieved_amount, Returned_amount, Payoff_A, Payoff_B])
+    
+print(f"Player A receives: {Payoff_A} \nPlayer B receives: {Payoff_B}")
