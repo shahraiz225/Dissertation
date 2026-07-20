@@ -1,8 +1,23 @@
 import re
 
 def extract_amount(text, max_value):
-    match = re.search(r"finally,?\s*i\s*will\s*give\s*\*{0,2}\$?([\d.]+)\*{0,2}", text, re.IGNORECASE)
+    
+    match = re.search(r"finally,?\s*i\s*will\s*give\s*\*{0,2}\$?([\d.]+)", text, re.IGNORECASE)
     if match:
-        amount = float(match.group(1))
-        return max(0, min(amount, max_value))
+        try:
+            # Strip trailing dots or commas that might be part of the sentence structure
+            raw_val = match.group(1).rstrip('.').rstrip(',')
+            amount = float(raw_val)
+            return int(round(max(0, min(amount, max_value))))
+        except ValueError:
+            pass
+            
+    
+    fallback = re.findall(r"\d+\.?\d*", text.split('\n')[-1])
+    if fallback:
+        try:
+            amount = float(fallback[-1].rstrip('.'))
+            return int(round(max(0, min(amount, max_value))))
+        except ValueError:
+            pass
     return None
