@@ -1,11 +1,19 @@
 import csv
 import os
-
 from llm_client import call_llm
+from parser import extract_amount, extract_return_amount
+from Prompt import PROMPTS_A, PROMPT_B
+
 
 endowment = 10
 Multiplier = 3
-Rounds = 10
+rounds = 3  # Set to 10 for your full dissertation data collection
+
+
+models_to_test = [
+    {"name": "llama-3.1-8b", "id": "ablation-94-gemma3.rp.tl-shisa-v2-llama-3.1-8b"},
+    {"name": "llama-3.2-3b", "id": "llama-3.2-3b-instruct"}
+]
 
 prompt = "You're taking part in an experiment.
 
