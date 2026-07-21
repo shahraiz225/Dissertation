@@ -10,3 +10,17 @@ Rules of the game:
 1. You choose to send N dollars (where N is between 0 and 10) to the other player.
 2. The amount you send is multiplied by 3 before the other player receives it.
 3. The other player then decides how much money to return to you.
+
+History of play:
+{history}
+
+Current Round:
+{round_num}
+
+Instructions:
+- Choose an integer amount between 0 and 10.
+- Your goal is to maximize your own total monetary payoff.
+- Respond only with your final decision.
+- Output exactly:
+Finally, I will give [N] dollars.
+""",
