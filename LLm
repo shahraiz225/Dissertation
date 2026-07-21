@@ -1,11 +1,9 @@
-# Prompt to call local api using lm studio
-
 import requests
 
 LM_STUDIO_URL = "http://localhost:1234/v1/chat/completions"
 
-def call_llm(prompt, model="ablation-94-gemma3.rp.tl-shisa-v2-llama-3.1-8b:2", temperature=0.5):
-    " Send a prompt to LM Studio and return the response text. "
+def call_llm(prompt, model, temperature=0.05):
+    
     payload = {
         "model": model,
         "messages": [
@@ -13,4 +11,8 @@ def call_llm(prompt, model="ablation-94-gemma3.rp.tl-shisa-v2-llama-3.1-8b:2", t
         ],
         "temperature": temperature
     }
-    
+
+    try:
+        response = requests.post(LM_STUDIO_URL, json=payload)
+        response.raise_for_status()
+        return response.json()['choices'][0]['message']['content']
