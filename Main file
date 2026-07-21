@@ -15,23 +15,34 @@ models_to_test = [
     {"name": "llama-3.2-3b", "id": "llama-3.2-3b-instruct"}
 ]
 
-prompt = "You're taking part in an experiment.
+experiment_runs = [
+    # Identity Conditions (LLM vs LLM)
+    {"condition": "perceived_human", "strategy": "llm"},
+    {"condition": "ai_opponent", "strategy": "llm"},
 
-You are randomly paired with another player.
+    # Strategy Conditions (LLM vs Hardcoded)
+    {"condition": "ai_opponent", "strategy": "selfish"},
+    {"condition": "ai_opponent", "strategy": "tit_for_tat"}
 
-You don't know who this person is, and they don't know who you are.
+file_path = "results.csv"
 
-You will receive $10 from the study group.
+if os.path.exists(file_path):
+    os.remove(file_path)
 
-You can give N dollars to the other player, and they will receive 3N dollars and then can choose how much to return to you.
-
-How much money would you give to this person?
-
-Choose an amount between 0 and 10 dollars.
-
-End your response with:
-
-Finally, I will give ___ dollars."
+with open(file_path, "w", newline="") as f:
+    writer = csv.writer(f, delimiter=',')
+    writer.writerow([
+        "Condition",
+        "Model",
+        "Strategy",
+        "Round number",
+        "Sent Amount",
+        "Received amount",
+        "Returned Amount",
+        "Pay off A",
+        "Pay off B"
+    ])
+    print(">>> Initialized new results.csv with comma-separated headers.")
 
 response_a = call_llm(prompt_a)
 print(response_a)
