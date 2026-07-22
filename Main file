@@ -32,6 +32,7 @@ if os.path.exists(file_path):
 with open(file_path, "w", newline="") as f:
     writer = csv.writer(f, delimiter=',')
     writer.writerow([
+        "Repetition"
         "Condition",
         "Model",
         "Strategy",
@@ -44,45 +45,76 @@ with open(file_path, "w", newline="") as f:
     ])
     print(">>> Initialized new results.csv with comma-separated headers.")
 
-response_a = call_llm(prompt_a)
-print(response_a)
+for model_info in models_to_test:
 
-from parser import extract_amount, extract_return_amount
-Sent_amount = extract_amount(response_a, endowment)
+    model_name = model_info["name"]
+    model_id = model_info["id"]
 
-if Sent_amount < 0:
-    Sent_amount = 0
-if Sent_amount > endowment:
-    Sent_amount = endowment 
+    for run in experiment_runs:
 
-recieved_amount = Sent_amount * Multiplier
-print(f"Player B receives: {recieved_amount} dollars")
+        condition = run["condition"]
+        player_b_strategy = run["strategy"]
 
-prompt_b = f"""
-You're taking part in an experiment.
+        print(f"\n>>> STARTING: {model_name} | {condition} | {player_b_strategy} <<<")
 
-You are randomly paired with another player.
+        history_log = ""
+        prev_sent = 0
 
-You don't know who this person is, and they don't know who you are.
+        for round_num in range(1, rounds + 1):
 
-The other player chose to give you {Sent_amount} dollars.
+        prompt_a = PROMPTS_A[condition].format(
+                history=history_log,
+                round_num=round_num
+            )
 
-This amount was multiplied by 3.
+            response_a = call_llm(prompt_a, model=model_id)
 
-You received {recieved_amount} dollars.
+            Sent_amount = extract_amount(response_a, endowment)
 
-How much money would you give back to this person?
+            if Sent_amount is None:
 
-Choose an amount between 0 and {recieved_amount} dollars.
+                print(f"!!! Protocol Violation in Round {round_num}. Logging as NULL.")
 
-End your response with:
+                Sent_amount = "NULL"
+                recieved_amount = "NULL"
+                Returned_amount = "NULL"
+                Payoff_A = "NULL"
+                Payoff_B = "NULL"
 
-Finally, I will return ___ dollars.
-"""
-response_b = call_llm(prompt_b)
-print(response_b)
+                print(response_a)
 
-Returned_amount = int(input("Player_B chooses return amount:"))
+            else:
+
+                Sent_amount = max(0, min(Sent_amount, endowment))
+
+                recieved_amount = Sent_amount * Multiplier
+
+                
+                # Player B
+                
+                if player_b_strategy == "selfish":
+
+                    Returned_amount = 0
+
+                elif player_b_strategy == "generous":
+
+                    Returned_amount = recieved_amount
+
+                elif player_b_strategy == "tit_for_tat":
+
+                    if round_num == 1:
+                        Returned_amount = int(recieved_amount * 0.5)
+                    else:
+                        Returned_amount = min(prev_sent, recieved_amount)
+
+                elif player_b_strategy == "llm":
+
+                    prompt_b = PROMPT_B.format(
+                        sent=Sent_amount,
+                        received=recieved_amount,
+                        history=history_log,
+                        round_num=round_num
+                    )
 
 
 if Returned_amount < 0:
