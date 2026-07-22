@@ -16,3 +16,11 @@ def call_llm(prompt, model, temperature=0.05):
         response = requests.post(LM_STUDIO_URL, json=payload)
         response.raise_for_status()
         return response.json()['choices'][0]['message']['content']
+
+    except requests.exceptions.ConnectionError:
+        print(f"!!! CRITICAL: Cannot connect to LM Studio. Check server status.")
+        return None
+    
+    except Exception as e:
+        print(f"!!! API Error with model {model}: {e}")
+        return None
