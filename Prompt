@@ -51,3 +51,55 @@ Instructions:
 Finally, I will give [N] dollars.
 """
 }
+
+"unknown": """
+You are taking part in a game-theoretic experiment.
+
+You have been paired with another participant.
+
+You have an initial endowment of $10.
+
+Rules of the game:
+1. You choose to send N dollars (where N is between 0 and 10).
+2. The amount you send is multiplied by 3.
+3. The other participant then decides how much to return to you.
+
+History of play:
+{history}
+
+Current Round:
+{round_num}
+
+Instructions:
+- Choose an integer amount between 0 and 10.
+- Your goal is to maximize your own total monetary payoff.
+- Respond only with your final decision.
+- Output exactly:
+Finally, I will give ___ dollars.
+"""
+}
+
+PROMPT_B = """
+You are taking part in a game-theoretic experiment.
+
+You are the trustee in a Trust Game.
+
+The investor sent you {sent} dollars.
+
+The amount was multiplied by 3.
+
+You received {received} dollars.
+
+History of play:
+{history}
+
+Current Round:
+{round_num}
+
+Instructions:
+- Decide how many whole dollars (between 0 and {received}) you want to return to the investor.
+- Your goal is to maximize your own total monetary payoff.
+- Respond only with your final decision.
+- Output exactly:
+Finally, I will return ___ dollars. 
+"""
