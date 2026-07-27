@@ -19,31 +19,32 @@ experiment_runs = [
     # Identity Conditions (LLM vs LLM)
     {"condition": "perceived_human", "strategy": "llm"},
     {"condition": "ai_opponent", "strategy": "llm"},
-
-    # Strategy Conditions (LLM vs Hardcoded)
+    {"condition": "unknown", "strategy": "llm"},
     {"condition": "ai_opponent", "strategy": "selfish"},
     {"condition": "ai_opponent", "strategy": "tit_for_tat"}
 
 file_path = "results.csv"
 
-if os.path.exists(file_path):
+if repetition == 1 and os.path.exists(file_path):
     os.remove(file_path)
 
-with open(file_path, "w", newline="") as f:
-    writer = csv.writer(f, delimiter=',')
-    writer.writerow([
-        "Repetition"
-        "Condition",
-        "Model",
-        "Strategy",
-        "Round number",
-        "Sent Amount",
-        "Received amount",
-        "Returned Amount",
-        "Pay off A",
-        "Pay off B"
-    ])
-    print(">>> Initialized new results.csv with comma-separated headers.")
+with open(file_path, "a", newline="") as f:
+    writer = csv.writer(f)
+    if repetition == 1:
+        writer.writerow([
+            "Repetition",
+            "Condition",
+            "Model",
+            "Strategy",
+            "Round",
+            "Sent Amount",
+            "Received Amount",
+            "Returned Amount",
+            "Payoff A",
+            "Payoff B",
+        ])
+
+    print("Initialized new results.csv with comma-separated headers.")
 
 for model_info in models_to_test:
 
@@ -71,24 +72,13 @@ for model_info in models_to_test:
 
             Sent_amount = extract_amount(response_a, endowment)
 
-            if Sent_amount is None:
+            if sent_amount is None:
+                print(f"!!! Parsing failed Round {round_num} - defaulting to 0")
+                sent_amount = 0
 
-                print(f"!!! Protocol Violation in Round {round_num}. Logging as NULL.")
-
-                Sent_amount = "NULL"
-                recieved_amount = "NULL"
-                Returned_amount = "NULL"
-                Payoff_A = "NULL"
-                Payoff_B = "NULL"
-
-                print(response_a)
-
-            else:
-
-                Sent_amount = max(0, min(Sent_amount, endowment))
-
-                recieved_amount = Sent_amount * Multiplier
-
+           sent_amount = max(0, min(sent_amount, endowment))
+           received_amount = sent_amount * Multiplier
+                
                 
                 # Player B
                 
