@@ -7,7 +7,8 @@ from Prompt import PROMPTS_A, PROMPT_B
 
 endowment = 10
 Multiplier = 3
-rounds = 3  
+rounds = 10
+repetition = 10  
 
 
 models_to_test = [
@@ -44,7 +45,7 @@ with open(file_path, "a", newline="") as f:
             "Payoff B",
         ])
 
-    print("Initialized new results.csv with comma-separated headers.")
+    print("Created results.csv")
 
 for model_info in models_to_test:
 
@@ -59,10 +60,11 @@ for model_info in models_to_test:
         print(f"\n>>> STARTING: {model_name} | {condition} | {player_b_strategy} <<<")
 
         history_log = ""
-        prev_sent = 0
+        
 
         for round_num in range(1, rounds + 1):
-
+       
+       # Player B
         prompt_a = PROMPTS_A[condition].format(
                 history=history_log,
                 round_num=round_num
