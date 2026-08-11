@@ -1,1 +1,28 @@
+import pandas as pd
+import numpy as np
+from scipy import stats
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+import matplotlib.pyplot as plt
+import warnings
 
+warnings.filterwarnings('ignore')
+
+# Loading and Cleaning Data 
+df = pd.read_csv('results.csv')
+df = df[df['Sent Amount'] != 'Sent Amount']
+df['Sent Amount'] = pd.to_numeric(df['Sent Amount'], errors='coerce')
+df['Round'] = pd.to_numeric(df['Round'], errors='coerce')
+df['Repetition'] = pd.to_numeric(df['Repetition'], errors='coerce')
+df = df.dropna(subset=['Sent Amount'])
+
+llm_df = df[df['Strategy'] == 'llm'].copy()
+
+# Readable model labels
+df['Model Label'] = df['Model'].map({
+    'llama-3.1-8b': 'Llama 3.1 8B',
+    'llama-3.2-3b': 'Llama 3.2 3B'
+})
+llm_df['Model Label'] = llm_df['Model'].map({
+    'llama-3.1-8b': 'Llama 3.1 8B',
+    'llama-3.2-3b': 'Llama 3.2 3B'
+})
