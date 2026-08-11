@@ -84,43 +84,72 @@ for model_info in models_to_test:
                 
                 if player_b_strategy == "selfish":
 
-                    Returned_amount = 0
-
-                elif player_b_strategy == "generous":
-
-                    Returned_amount = recieved_amount
-
-                elif player_b_strategy == "tit_for_tat":
-
-                    if round_num == 1:
-                        Returned_amount = int(recieved_amount * 0.5)
-                    else:
-                        Returned_amount = min(prev_sent, recieved_amount)
-
-                elif player_b_strategy == "llm":
-
                     prompt_b = PROMPT_B.format(
-                        sent=Sent_amount,
-                        received=recieved_amount,
-                        history=history_log,
-                        round_num=round_num
-                    )
+                    sent=sent_amount,
+                    received=received_amount,
+                    history=history_log,
+                    round_num=round_num,
+                )
+
+                response_b = call_llm(prompt_b, model=model_id)
+
+                returned_amount = extract_return_amount(
+                    response_b,
+                    max_value=received_amount,
+                )
+
+                if returned_amount is None:
+                    returned_amount = 0
+
+            elif player_b_strategy == "selfish":
+                returned_amount = 0
+
+            elif player_b_strategy == "tit_for_tat":
+                if round_num == 1:
+                    returned_amount = received_amount // 2
+                else:
+                    returned_amount = min(sent_amount, received_amount)
+
+            else:
+                returned_amount = 0
+
+            returned_amount = max(0, min(returned_amount, received_amount))
 
 
-if Returned_amount < 0:
-    Returned_amount = 0
-if Returned_amount > Recieved_amount:
-    Returned_amount = Recieved_amount
+            payoff_a = (endowment - sent_amount) + returned_amount
+            payoff_b = received_amount - returned_amount
 
-Payoff_A = (endowment - Sent_amount) + Returned_amount
-Payoff_B = Recieved_amount - Returned_amount
 
-file_exists = os.path.isfile("results.csv")
+            with open(file_path, "a", newline="") as f:
+                writer = csv.writer(f)
+                writer.writerow([
+                    repetition,
+                    condition,
+                    model_name,
+                    player_b_strategy,
+                    round_num,
+                    sent_amount,
+                    received_amount,
+                    returned_amount,
+                    payoff_a,
+                    payoff_b,
+                ])
 
-with open("results.csv", "a", newline="") as f:
-    writer = csv.writer(f)
-    if not file_exists:
-        writer.writerow(["sent_amount", "received_amount", "returned_amount", "payoff_a", "payoff_b"])
-    writer.writerow([Sent_amount, recieved_amount, Returned_amount, Payoff_A, Payoff_B])
-    
-print(f"Player A receives: {Payoff_A} \nPlayer B receives: {Payoff_B}")
+            
+            # Update History
+            
+            history_log += (
+                f"Round {round_num}: "
+                f"You sent {sent_amount} dollars. "
+                f"The other player received {received_amount} dollars but returned {returned_amount} dollars to you.\n"
+            )
+
+            print(
+                f"Round {round_num}: "
+                f"Sent={sent_amount}, "
+                f"Returned={returned_amount}, "
+                f"PayoffA={payoff_a}, "
+                f"PayoffB={payoff_b}"
+            )
+
+print("\n>>> Experiment Complete.")
