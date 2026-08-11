@@ -7,7 +7,7 @@ from Prompt import PROMPTS_A, PROMPT_B
 
 endowment = 10
 Multiplier = 3
-rounds = 3  # Set to 10 for your full dissertation data collection
+rounds = 3  
 
 
 models_to_test = [
