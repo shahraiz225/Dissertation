@@ -17,15 +17,6 @@ df = df.dropna(subset=['Sent Amount'])
 
 llm_df = df[df['Strategy'] == 'llm'].copy()
 
-# Readable model labels
-df['Model Label'] = df['Model'].map({
-    'llama-3.1-8b': 'Llama 3.1 8B',
-    'llama-3.2-3b': 'Llama 3.2 3B'
-})
-llm_df['Model Label'] = llm_df['Model'].map({
-    'llama-3.1-8b': 'Llama 3.1 8B',
-    'llama-3.2-3b': 'Llama 3.2 3B'
-})
 
 print("=" * 60)
 print("DATASET SUMMARY")
@@ -52,3 +43,35 @@ print(llm_df.groupby('Model')['Sent Amount'].agg(['mean','std','count']).round(3
 print("\nOverall by Condition:")
 print(llm_df.groupby('Condition')['Sent Amount'].agg(['mean','std','count']).round(3))
 
+# RQ1:  Identity of opponent
+print("\n" + "=" * 60)
+print("RQ1 — OPPONENT IDENTITY EFFECT (ANOVA)")
+print("=" * 60)
+
+# Aggregate the 10 rounds within each repetition/game
+rq1_data = (
+    llm_df
+    .groupby(['Model', 'Condition', 'Repetition'])['Sent Amount']
+    .mean()
+    .reset_index()
+)
+
+ph = rq1_data[rq1_data['Condition'] == 'perceived_human']['Sent Amount']
+ai = rq1_data[rq1_data['Condition'] == 'ai_opponent']['Sent Amount']
+un = rq1_data[rq1_data['Condition'] == 'unknown']['Sent Amount']
+
+f_stat, p_anova = stats.f_oneway(ph, ai, un)
+
+n_total = len(ph) + len(ai) + len(un)
+eta_sq = (f_stat * 2) / (f_stat * 2 + (n_total - 3))
+
+print("\nOne-way ANOVA:")
+print(f"F(2, {n_total-3}) = {f_stat:.3f}, p = {p_anova:.4f}, η² = {eta_sq:.3f}")
+print(f"Result: {'SIGNIFICANT' if p_anova < 0.05 else 'not significant'}")
+
+print("\nTukey HSD Post-hoc:")
+tukey = pairwise_tukeyhsd(
+    rq1_data['Sent Amount'],
+    rq1_data['Condition']
+)
+print(tukey)
