@@ -8,11 +8,12 @@ from Prompt import PROMPTS_A, PROMPT_B
 endowment = 10
 Multiplier = 3
 rounds = 10
+# Manually set repetition from 1-10 for each run for better clarity in results csv
 repetition = 10  
 
 
 models_to_test = [
-    {"name": "llama-3.1-8b", "id": "ablation-94-gemma3.rp.tl-shisa-v2-llama-3.1-8b"},
+    {"name": "llama-3.1-8b", "id": "meta-llama-3.1-8b-instruct"},
     {"name": "llama-3.2-3b", "id": "llama-3.2-3b-instruct"}
 ]
 
@@ -23,6 +24,7 @@ experiment_runs = [
     {"condition": "unknown", "strategy": "llm"},
     {"condition": "ai_opponent", "strategy": "selfish"},
     {"condition": "ai_opponent", "strategy": "tit_for_tat"}
+]
 
 file_path = "results.csv"
 
@@ -60,33 +62,30 @@ for model_info in models_to_test:
         print(f"\n>>> STARTING: {model_name} | {condition} | {player_b_strategy} <<<")
 
         history_log = ""
-        
 
         for round_num in range(1, rounds + 1):
-       
-       # Player B
-        prompt_a = PROMPTS_A[condition].format(
+
+            # Player A
+            prompt_a = PROMPTS_A[condition].format(
                 history=history_log,
                 round_num=round_num
             )
 
             response_a = call_llm(prompt_a, model=model_id)
 
-            Sent_amount = extract_amount(response_a, endowment)
+            sent_amount = extract_amount(response_a, max_value=endowment)
 
             if sent_amount is None:
                 print(f"!!! Parsing failed Round {round_num} - defaulting to 0")
                 sent_amount = 0
 
-           sent_amount = max(0, min(sent_amount, endowment))
-           received_amount = sent_amount * Multiplier
-                
-                
-                # Player B
-                
-                if player_b_strategy == "selfish":
+            sent_amount = max(0, min(sent_amount, endowment))
+            received_amount = sent_amount * Multiplier
 
-                    prompt_b = PROMPT_B.format(
+            # Player B
+            if player_b_strategy == "llm":
+
+                prompt_b = PROMPT_B.format(
                     sent=sent_amount,
                     received=received_amount,
                     history=history_log,
