@@ -26,3 +26,29 @@ llm_df['Model Label'] = llm_df['Model'].map({
     'llama-3.1-8b': 'Llama 3.1 8B',
     'llama-3.2-3b': 'Llama 3.2 3B'
 })
+
+print("=" * 60)
+print("DATASET SUMMARY")
+print("=" * 60)
+print(f"Total rows: {len(df)}")
+print(f"Repetitions: {int(df['Repetition'].max())}")
+print(f"Rounds per game: {int(df['Round'].max())}")
+print(f"Models: {df['Model'].unique().tolist()}")
+print(f"Conditions: {df['Condition'].unique().tolist()}")
+print(f"Strategies: {df['Strategy'].unique().tolist()}")
+
+
+print("\n" + "=" * 60)
+print("DESCRIPTIVE STATISTICS (LLM condition only)")
+print("=" * 60)
+desc = llm_df.groupby(['Model', 'Condition'])['Sent Amount'].agg(
+    Mean='mean', SD='std', N='count'
+).round(3)
+print(desc.to_string())
+
+print("\nOverall by Model:")
+print(llm_df.groupby('Model')['Sent Amount'].agg(['mean','std','count']).round(3))
+
+print("\nOverall by Condition:")
+print(llm_df.groupby('Condition')['Sent Amount'].agg(['mean','std','count']).round(3))
+
