@@ -101,7 +101,7 @@ m3b = model_rep_means[
 print(f"\n8B: mean={m8b.mean():.3f}, SD={m8b.std(ddof=1):.3f}, n={len(m8b)}")
 print(f"3B: mean={m3b.mean():.3f}, SD={m3b.std(ddof=1):.3f}, n={len(m3b)}")
 
-
+# Shapiro-Wilk
 shapiro_8b = stats.shapiro(m8b)
 shapiro_3b = stats.shapiro(m3b)
 
@@ -118,7 +118,14 @@ print(
     f"({'normality acceptable' if shapiro_3b.pvalue > 0.05 else 'NOT normal'})"
 )
 
+# Welch
+t_stat, p_val = stats.ttest_ind(
+    m8b,
+    m3b,
+    equal_var=False
+)
 
+# cohen
 mean_8b = m8b.mean()
 mean_3b = m3b.mean()
 
@@ -145,8 +152,30 @@ print(
     f"{'SIGNIFICANT' if p_val < 0.05 else 'not significant'}"
 )
 
-t_stat, p_val = stats.ttest_ind(
-    m8b,
-    m3b,
-    equal_var=False
-)
+# RQ3 Trust Evolution 
+print("\n" + "=" * 60)
+print("RQ3 — TRUST EVOLUTION ACROSS ROUNDS")
+print("=" * 60)
+
+for model in ['llama-3.1-8b', 'llama-3.2-3b']:
+    print(f"\n{model}:")
+
+    for condition in ['perceived_human', 'ai_opponent', 'unknown']:
+
+        cond_df = llm_df[
+            (llm_df['Model'] == model) &
+            (llm_df['Condition'] == condition)
+        ]
+
+        round_means = cond_df.groupby('Round')['Sent Amount'].mean()
+
+        if len(round_means) > 1:
+            change = round_means.iloc[-1] - round_means.iloc[0]
+        else:
+            change = 0
+
+        print(
+            f"  {condition}: "
+            f"{round_means.values.round(2)} "
+            f"| First-to-last change: {change:.2f}"
+        )
