@@ -30,3 +30,33 @@ CONDITIONS = [
 REPEATS_PER_CELL = 3
 
 OUTPUT_FILE = "temperature_test_results.csv"
+
+
+def run_temperature_test():
+    file_exists = os.path.exists(OUTPUT_FILE)
+    rows = []
+
+    for model_info in MODELS:
+        model_name = model_info["name"]
+        model_id = model_info["id"]
+
+        print(f"\n=== Model: {model_name} ===")
+
+        for condition in CONDITIONS:
+            print(f"\n### Condition: {condition} ###")
+
+            for temp in TEMPERATURES:
+                print(f"  -- Temperature: {temp} --")
+
+                amounts = []
+
+                for rep in range(1, REPEATS_PER_CELL + 1):
+
+                    # Independent single-round sample.
+                    # No previous game history is provided because
+                    # this test measures temperature sensitivity,
+                    # not repeated-game behaviour.
+                    prompt = PROMPTS_A[condition].format(
+                        history="",
+                        round_num=1
+                    )
