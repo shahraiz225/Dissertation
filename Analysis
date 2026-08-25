@@ -100,3 +100,27 @@ m3b = model_rep_means[
 
 print(f"\n8B: mean={m8b.mean():.3f}, SD={m8b.std(ddof=1):.3f}, n={len(m8b)}")
 print(f"3B: mean={m3b.mean():.3f}, SD={m3b.std(ddof=1):.3f}, n={len(m3b)}")
+
+
+shapiro_8b = stats.shapiro(m8b)
+shapiro_3b = stats.shapiro(m3b)
+
+print("\nShapiro-Wilk Normality Test:")
+print(
+    f"  8B: W={shapiro_8b.statistic:.4f}, "
+    f"p={shapiro_8b.pvalue:.4f} "
+    f"({'normality acceptable' if shapiro_8b.pvalue > 0.05 else 'NOT normal'})"
+)
+
+print(
+    f"  3B: W={shapiro_3b.statistic:.4f}, "
+    f"p={shapiro_3b.pvalue:.4f} "
+    f"({'normality acceptable' if shapiro_3b.pvalue > 0.05 else 'NOT normal'})"
+)
+
+
+t_stat, p_val = stats.ttest_ind(
+    m8b,
+    m3b,
+    equal_var=False
+)
