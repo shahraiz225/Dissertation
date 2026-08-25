@@ -15,3 +15,18 @@ MODELS = [
         "id": "llama-3.2-3b-instruct"
     },
 ]
+
+# Low, medium and high temperature
+TEMPERATURES = [0.05, 0.3, 0.7]
+
+# All three opponent-identity conditions used in the main experiment
+CONDITIONS = [
+    "perceived_human",
+    "ai_opponent",
+    "unknown"
+]
+
+# Small number of independent samples per cell
+REPEATS_PER_CELL = 3
+
+OUTPUT_FILE = "temperature_test_results.csv"
