@@ -119,6 +119,32 @@ print(
 )
 
 
+mean_8b = m8b.mean()
+mean_3b = m3b.mean()
+
+sd_8b = m8b.std(ddof=1)
+sd_3b = m3b.std(ddof=1)
+
+n1 = len(m8b)
+n2 = len(m3b)
+
+pooled_sd = np.sqrt(
+    ((n1 - 1) * sd_8b**2 + (n2 - 1) * sd_3b**2)
+    / (n1 + n2 - 2)
+)
+
+cohens_d = (mean_8b - mean_3b) / pooled_sd
+
+print("\nWelch's Independent-Samples t-test:")
+print(f"  t = {t_stat:.3f}, p = {p_val:.4f}")
+
+print(f"\nCohen's d = {cohens_d:.3f}")
+
+print(
+    f"Result: "
+    f"{'SIGNIFICANT' if p_val < 0.05 else 'not significant'}"
+)
+
 t_stat, p_val = stats.ttest_ind(
     m8b,
     m3b,
