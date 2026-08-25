@@ -43,7 +43,7 @@ print(llm_df.groupby('Model')['Sent Amount'].agg(['mean','std','count']).round(3
 print("\nOverall by Condition:")
 print(llm_df.groupby('Condition')['Sent Amount'].agg(['mean','std','count']).round(3))
 
-# RQ1:  Identity of opponent
+# RQ1  Identity of opponent
 print("\n" + "=" * 60)
 print("RQ1 — OPPONENT IDENTITY EFFECT (ANOVA)")
 print("=" * 60)
@@ -75,3 +75,28 @@ tukey = pairwise_tukeyhsd(
     rq1_data['Condition']
 )
 print(tukey)
+
+#  RQ2 Model Size 
+print("\n" + "=" * 60)
+print("RQ2 — MODEL SIZE EFFECT")
+print("=" * 60)
+
+# Calculate one mean sent amount per repetition
+# This avoids treating the 10 rounds within each repetition as independent.
+model_rep_means = (
+    llm_df
+    .groupby(['Model', 'Repetition'])['Sent Amount']
+    .mean()
+    .reset_index()
+)
+
+m8b = model_rep_means[
+    model_rep_means['Model'] == 'llama-3.1-8b'
+]['Sent Amount']
+
+m3b = model_rep_means[
+    model_rep_means['Model'] == 'llama-3.2-3b'
+]['Sent Amount']
+
+print(f"\n8B: mean={m8b.mean():.3f}, SD={m8b.std(ddof=1):.3f}, n={len(m8b)}")
+print(f"3B: mean={m3b.mean():.3f}, SD={m3b.std(ddof=1):.3f}, n={len(m3b)}")
