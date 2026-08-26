@@ -180,7 +180,7 @@ for model in ['llama-3.1-8b', 'llama-3.2-3b']:
             f"| First-to-last change: {change:.2f}"
         )
 
-# ── RQ4: Strategy Adaptation ──────────────────────────────
+# RQ4: Strategy Adaptation 
 print("\n" + "=" * 60)
 print("RQ4 — ADAPTATION TO HARDCODED STRATEGIES")
 print("=" * 60)
@@ -245,3 +245,47 @@ plt.savefig('graph_rq1_identity.png', bbox_inches='tight')
 plt.close()
 print("\n>>> Saved: graph_rq1_identity.png")
 
+# Graph 2: RQ2 — Model Size Comparison 
+fig, ax = plt.subplots(figsize=(6, 5))
+
+model_means = [m8b.mean(), m3b.mean()]
+model_sds   = [m8b.std(), m3b.std()]
+labels      = ['Llama 3.1 8B\n(8B params)', 'Llama 3.2 3B\n(3B params)']
+bar_colors  = [colors_model['Llama 3.1 8B'], colors_model['Llama 3.2 3B']]
+
+bars = ax.bar(labels, model_means, yerr=model_sds, capsize=6,
+              color=bar_colors, alpha=0.85, width=0.5)
+ax.set_ylabel('Mean Sent Amount ($)')
+ax.set_title('RQ2: Trust Behaviour by Model Size', fontsize=14)
+ax.set_ylim(0, 12)
+ax.axhline(5, color='gray', linestyle='--', linewidth=0.8, label='Neutral (5)')
+
+for bar, mean in zip(bars, model_means):
+    ax.text(bar.get_x() + bar.get_width()/2, mean + 0.2, f'{mean:.2f}',
+            ha='center', va='bottom', fontsize=10, fontweight='bold')
+
+sig_label = f"Welch's t-test\np={p_val:.4f}, d={cohens_d:.2f}"
+ax.annotate(sig_label, xy=(0.65, 0.88), xycoords='axes fraction', fontsize=9, color='gray')
+plt.tight_layout()
+plt.savefig('graph_rq2_modelsize.png', bbox_inches='tight')
+plt.close()
+print(">>> Saved: graph_rq2_modelsize.png")
+
+#  Graph 3: RQ3 — Trust Evolution Over Rounds 
+fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+titles = ['Llama 3.1 8B', 'Llama 3.2 3B']
+models = ['llama-3.1-8b', 'llama-3.2-3b']
+
+for ax, model, title in zip(axes, models, titles):
+    for condition in cond_order:
+        cond_df = llm_df[(llm_df['Model']==model) & (llm_df['Condition']==condition)]
+        round_means = cond_df.groupby('Round')['Sent Amount'].mean()
+        round_sds   = cond_df.groupby('Round')['Sent Amount'].std()
+        rounds = round_means.index.tolist()
+        label = condition.replace('_', ' ').title()
+        color = colors_cond[condition]
+        ax.plot(rounds, round_means.values, marker='o', label=label, color=color, linewidth=2)
+        ax.fill_between(rounds,
+                        round_means.values - round_sds.values,
+                        round_means.values + round_sds.values,
+                        alpha=0.12, color=color)
