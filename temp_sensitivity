@@ -120,3 +120,38 @@ def run_temperature_test():
                         f"n={len(amounts)}"
                     )
 
+    # Save results to a separate CSV file
+    with open(
+        OUTPUT_FILE,
+        "a",
+        newline="",
+        encoding="utf-8"
+    ) as f:
+
+        writer = csv.DictWriter(
+            f,
+            fieldnames=[
+                "model",
+                "condition",
+                "temperature",
+                "repeat",
+                "sent_amount",
+                "raw_response"
+            ]
+        )
+
+        if not file_exists:
+            writer.writeheader()
+
+        writer.writerows(rows)
+
+    print(
+        f"\n>>> Saved results to "
+        f"{OUTPUT_FILE}"
+    )
+
+    return rows
+
+
+if __name__ == "__main__":
+    run_temperature_test()
