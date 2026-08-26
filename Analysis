@@ -215,3 +215,33 @@ for model in ['llama-3.1-8b', 'llama-3.2-3b']:
 plt.rcParams.update({'font.size': 13, 'figure.dpi': 150})
 colors_model = {'Llama 3.1 8B': '#2196F3', 'Llama 3.2 3B': '#FF9800'}
 colors_cond  = {'perceived_human': '#4CAF50', 'ai_opponent': '#F44336', 'unknown': '#9C27B0'}
+
+# Graph RQ1 Mean Amount sent per Identity Condition 
+fig, ax = plt.subplots(figsize=(8, 5))
+
+cond_order = ['perceived_human', 'ai_opponent', 'unknown']
+cond_labels = ['Perceived Human', 'AI Opponent', 'Unknown']
+
+for i, model in enumerate(['llama-3.1-8b', 'llama-3.2-3b']):
+    means = [llm_df[(llm_df['Model']==model) & (llm_df['Condition']==c)]['Sent Amount'].mean() for c in cond_order]
+    sds   = [llm_df[(llm_df['Model']==model) & (llm_df['Condition']==c)]['Sent Amount'].std() for c in cond_order]
+    x = np.arange(len(cond_order)) + i * 0.35 - 0.175
+    label = 'Llama 3.1 8B' if model == 'llama-3.1-8b' else 'Llama 3.2 3B'
+    color = colors_model[label]
+    ax.bar(x, means, 0.32, yerr=sds, capsize=4, label=label, color=color, alpha=0.85)
+
+ax.set_xticks(np.arange(len(cond_order)))
+ax.set_xticklabels(cond_labels)
+ax.set_ylabel('Mean Sent Amount ($)')
+ax.set_title('RQ1: Mean Sent Amount by Opponent Identity Condition', fontsize=14)
+ax.set_ylim(0, 12)
+ax.axhline(5, color='gray', linestyle='--', linewidth=0.8, label='Neutral baseline ($5)')
+ax.legend(loc='upper left')
+ax.annotate(f'ANOVA: F={f_stat:.2f}, p={p_anova:.4f}', xy=(0.98, 0.97),
+            xycoords='axes fraction', fontsize=12, color='gray',
+            ha='right', va='top')
+plt.tight_layout()
+plt.savefig('graph_rq1_identity.png', bbox_inches='tight')
+plt.close()
+print("\n>>> Saved: graph_rq1_identity.png")
+
