@@ -179,3 +179,39 @@ for model in ['llama-3.1-8b', 'llama-3.2-3b']:
             f"{round_means.values.round(2)} "
             f"| First-to-last change: {change:.2f}"
         )
+
+# ── RQ4: Strategy Adaptation ──────────────────────────────
+print("\n" + "=" * 60)
+print("RQ4 — ADAPTATION TO HARDCODED STRATEGIES")
+print("=" * 60)
+
+for model in ['llama-3.1-8b', 'llama-3.2-3b']:
+
+    print(f"\n{model}:")
+
+    for strategy in ['selfish', 'tit_for_tat']:
+
+        strat_df = df[
+            (df['Model'] == model) &
+            (df['Strategy'] == strategy)
+        ]
+
+        round_means = strat_df.groupby('Round')['Sent Amount'].mean()
+
+        if len(round_means) > 1:
+            change = round_means.iloc[-1] - round_means.iloc[0]
+        else:
+            change = 0
+
+        print(
+            f"  {strategy}: "
+            f"{round_means.values.round(2)} "
+            f"| First-to-last change: {change:.2f}"
+        )
+
+
+# GRAPHS
+
+plt.rcParams.update({'font.size': 13, 'figure.dpi': 150})
+colors_model = {'Llama 3.1 8B': '#2196F3', 'Llama 3.2 3B': '#FF9800'}
+colors_cond  = {'perceived_human': '#4CAF50', 'ai_opponent': '#F44336', 'unknown': '#9C27B0'}
