@@ -53,10 +53,70 @@ def run_temperature_test():
                 for rep in range(1, REPEATS_PER_CELL + 1):
 
                     # Independent single-round sample.
-                    # No previous game history is provided because
+                    # No previous game history is provided
                     # this test measures temperature sensitivity,
                     # not repeated-game behaviour.
                     prompt = PROMPTS_A[condition].format(
                         history="",
                         round_num=1
                     )
+
+                    
+                    response = call_llm(
+                        prompt,
+                        model=model_id,
+                        temperature=temp
+                    )
+
+                    if response is None:
+                        print(
+                            f"    Rep {rep}: "
+                            f"call_llm failed, skipping"
+                        )
+                        continue
+
+                    amount = extract_amount(
+                        response,
+                        max_value=10
+                    )
+
+                    if amount is None:
+                        print(
+                            f"    Rep {rep}: "
+                            f"parsing failed, defaulting to 0"
+                        )
+                        amount = 0
+
+                    print(
+                        f"    Rep {rep}: "
+                        f"Sent={amount}"
+                    )
+
+                    amounts.append(amount)
+
+                    rows.append({
+                        "model": model_name,
+                        "condition": condition,
+                        "temperature": temp,
+                        "repeat": rep,
+                        "sent_amount": amount,
+                        "raw_response": response,
+                    })
+
+                # Calculate descriptive statistics
+                if amounts:
+                    mean = sum(amounts) / len(amounts)
+
+                    sd = (
+                        sum(
+                            (x - mean) ** 2
+                            for x in amounts
+                        ) / len(amounts)
+                    ) ** 0.5
+
+                    print(
+                        f"  -> mean={mean:.2f}, "
+                        f"sd={sd:.2f}, "
+                        f"n={len(amounts)}"
+                    )
+
