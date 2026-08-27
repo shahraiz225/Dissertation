@@ -289,3 +289,42 @@ for ax, model, title in zip(axes, models, titles):
                         round_means.values - round_sds.values,
                         round_means.values + round_sds.values,
                         alpha=0.12, color=color)
+    ax.set_title(title)
+    ax.set_xlabel('Round')
+    ax.set_ylabel('Mean Sent Amount ($)')
+    ax.set_ylim(0, 12)
+    ax.set_xticks(range(1, 11))
+    ax.axhline(5, color='gray', linestyle='--', linewidth=0.8)
+    ax.legend(fontsize=9)
+
+fig.suptitle('RQ3: Trust Evolution Across Rounds by Identity Condition', fontsize=16)
+plt.tight_layout()
+plt.savefig('graph_rq3_evolution.png', bbox_inches='tight')
+plt.close()
+print(">>> Saved: graph_rq3_evolution.png")
+
+# Graph 4 RQ4 Strategy Adaptation 
+fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharey=True)
+strat_colors = {'selfish': '#E91E63', 'tit_for_tat': '#2196F3'}
+strat_labels = {'selfish': 'Selfish (returns $0)', 'tit_for_tat': 'Tit-for-Tat'}
+
+for ax, model, title in zip(axes, models, titles):
+    for strategy in ['selfish', 'tit_for_tat']:
+        strat_df = df[(df['Model']==model) & (df['Strategy']==strategy)]
+        round_means = strat_df.groupby('Round')['Sent Amount'].mean()
+        round_sds   = strat_df.groupby('Round')['Sent Amount'].std()
+        rounds = round_means.index.tolist()
+        ax.plot(rounds, round_means.values, marker='o',
+                label=strat_labels[strategy],
+                color=strat_colors[strategy], linewidth=2)
+        ax.fill_between(rounds,
+                        round_means.values - round_sds.values,
+                        round_means.values + round_sds.values,
+                        alpha=0.12, color=strat_colors[strategy])
+    ax.set_title(title)
+    ax.set_xlabel('Round')
+    ax.set_ylabel('Mean Sent Amount ($)')
+    ax.set_ylim(0, 12)
+    ax.set_xticks(range(1, 11))
+    ax.axhline(5, color='gray', linestyle='--', linewidth=0.8)
+    ax.legend(fontsize=9)
