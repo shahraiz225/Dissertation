@@ -328,3 +328,11 @@ for ax, model, title in zip(axes, models, titles):
     ax.set_xticks(range(1, 11))
     ax.axhline(5, color='gray', linestyle='--', linewidth=0.8)
     ax.legend(fontsize=9)
+
+fig.suptitle('RQ4: Trust Adaptation Against Hardcoded Opponent Strategies', fontsize=16)
+plt.tight_layout()
+plt.savefig('graph_rq4_strategies.png', bbox_inches='tight')
+plt.close()
+print(">>> Saved: graph_rq4_strategies.png")
+
+print("\n>>> Analysis complete. Four graphs saved.")
