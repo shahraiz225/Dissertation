@@ -1,0 +1,24 @@
+# Trust Game:Measuring Trust using opponent identity and model size
+
+In this dissertation Python language along with LM studio was used as a way to run multiple trust game rounds using Llama 3.1 8B and Llama 3.2 3B. 
+Oppoent identities such as percieved human, AI and unknown along with hardcoded strategies like selfish and tit for tat were used.
+The third party libraries that were used **requests**, **pandas**, **numpy**, **scipy**, **statsmodels** and **matplotlib**. 
+
+The design of the prompt was used and adapted from Xie et al. (2024), Can Language Model Simulate Human Trust Behaviour? The ten dollar endowment, times
+3 multiplier as well as the structure were the trust game were based on this. The models, temperature, identity conditions as well as stategies and the repeated rounds were kept different for this project. 
+
+Python 3.9 plus has to be installed as well as LM Studio and the Llama models.
+The dependencies that need to be installed are pip install requests numpy scipy statsmodels matplotlib 
+
+The LM studio is used as the server and a replacement for local ap by running the two open source models directly using it for the python experiment.
+Firstly you have to install LM studio and then download Llama 3.1 8B and Llama 3.2 3B, both models have to be loaded
+and then the server has to be started before running python Base.py file. 
+
+Run python Base.py file, the temperature test runs by python test.py and the analysis file runs with python analysis.py file.
+Base.py runs the Trust game, Prompt.py contains the prompts, llm_client.py connects to LM Studio, parser.py is used to extract the decisions, analysis.py is used to
+create the perform the statistical analysis as well as greating graphs and finally the results are saved to results.csv. test.py results are
+saved with temperature_test_results.
+
+
+
+
