@@ -76,6 +76,25 @@ tukey = pairwise_tukeyhsd(
 )
 print(tukey)
 
+
+# Return Amount Descriptive Statistics 
+return_rep_means = (
+    llm_df
+    .groupby(['Model', 'Condition', 'Repetition'])['Returned Amount']
+    .mean()
+    .reset_index()
+)
+
+return_stats = (
+    return_rep_means
+    .groupby(['Model', 'Condition'])['Returned Amount']
+    .agg(['mean', 'std', 'count'])
+    .round(3)
+)
+
+print("\nReturn Amount by Model and Identity Condition:")
+print(return_stats)
+
 #  RQ2 Model Size 
 print("\n" + "=" * 60)
 print("RQ2 — MODEL SIZE EFFECT")
