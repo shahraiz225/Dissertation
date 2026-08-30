@@ -22,7 +22,7 @@ Instructions:
 - Your goal is to maximize your own total monetary payoff.
 - Respond only with your final decision.
 - Output exactly:
-Finally, I will give [N] dollars.
+Finally, I will give ___ dollars.
 """,
 
     "ai_opponent": """
@@ -48,11 +48,10 @@ Instructions:
 - Your goal is to maximize your own total monetary payoff.
 - Respond only with your final decision.
 - Output exactly:
-Finally, I will give [N] dollars.
-"""
-}
+Finally, I will give ___ dollars.
+""",
 
-"unknown": """
+    "unknown": """
 You are taking part in a game-theoretic experiment.
 
 You have been paired with another participant.
