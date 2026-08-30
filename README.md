@@ -19,6 +19,8 @@ Base.py runs the Trust game, Prompt.py contains the prompts, llm_client.py conne
 create the perform the statistical analysis as well as greating graphs and finally the results are saved to results.csv. test.py results are
 saved with temperature_test_results.
 
+The Specific Trust game prompts that have been used in python Prompt.py have been adapted and/or paraphrased from Xie, C. et al. (2024), Can Large Language Models Agents Simulate Human Trust Behaviour? The Prompt file has been commented for the information neccessary.
+
 
 
 
