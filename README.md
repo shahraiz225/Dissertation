@@ -14,13 +14,16 @@ The LM studio is used as the server and a replacement for local ap by running th
 Firstly you have to install LM studio and then download Llama 3.1 8B and Llama 3.2 3B, both models have to be loaded
 and then the server has to be started before running python Base.py file. 
 
-Run python Base.py file, the temperature test runs by python test.py and the analysis file runs with python analysis.py file.
+## How to run code
+First follow instruction above on how to download and set up the models, server as wel as LM Studio. Open python Base.py file and run it, the temperature test runs by running  python test.py and the analysis file runs with python analysis.py file.
 Base.py runs the Trust game, Prompt.py contains the prompts, llm_client.py connects to LM Studio, parser.py is used to extract the decisions, analysis.py is used to
-create the perform the statistical analysis as well as greating graphs and finally the results are saved to results.csv. test.py results are
+create the perform the statistical analysis as well as greating graphs and finally the results are saved to results.csv. Running test.py the results are
 saved with temperature_test_results.
 
 The Specific Trust game prompts that have been used in python Prompt.py have been adapted and/or paraphrased from Xie, C. et al. (2024), Can Large Language Models Agents Simulate Human Trust Behaviour? The Prompt file has been commented for the information neccessary.
 
 
+## Datasets
 
+There are no datasets used as inputs, the datasets produced are results.csv and temperature_test_results.csv. To produce Base.py the instruction are provided above in "How to run code" and it is not included since its a large file. To create temperature_test_results.csv python test.py has to be run and the dataset is not included because of file size. "graph_rq1_identity.png" to graph_rq4-strategies.png" will be included and by running python analysis.py they can be created from results.csv.
 
