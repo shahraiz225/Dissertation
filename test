@@ -16,7 +16,7 @@ MODELS = [
     },
 ]
 
-# Low, medium and high temperature
+# Varing from low, medium temperature
 TEMPERATURES = [0.05, 0.3, 0.7]
 
 # All three opponent-identity conditions used in the main experiment
@@ -26,13 +26,14 @@ CONDITIONS = [
     "unknown"
 ]
 
-# Small number of independent samples per cell
+# Small number of independent samples per cell that is used as a side test
 REPEATS_PER_CELL = 3
 
 OUTPUT_FILE = "temperature_test_results.csv"
 
 
 def run_temperature_test():
+    # Does varying temperature affect the mount Player A sends seperate from main experiment base file
     file_exists = os.path.exists(OUTPUT_FILE)
     rows = []
 
@@ -52,10 +53,9 @@ def run_temperature_test():
 
                 for rep in range(1, REPEATS_PER_CELL + 1):
 
-                    # Independent single-round sample.
-                    # No previous game history is provided
+                    # No previous game history is provided and each sample is independent
                     # this test measures temperature sensitivity,
-                    # not repeated-game behaviour.
+                    # it is not repeated
                     prompt = PROMPTS_A[condition].format(
                         history="",
                         round_num=1
@@ -69,6 +69,7 @@ def run_temperature_test():
                     )
 
                     if response is None:
+                        # Error for when LM Studio is not visible and then dropped so that a false data isnt recorded
                         print(
                             f"    Rep {rep}: "
                             f"call_llm failed, skipping"
@@ -100,11 +101,12 @@ def run_temperature_test():
                         "temperature": temp,
                         "repeat": rep,
                         "sent_amount": amount,
-                        "raw_response": response,
+                        "raw_response": response, # kept for inspecting
                     })
 
-                # Calculate descriptive statistics
+                
                 if amounts:
+                    # Population standard deviation is divided by n
                     mean = sum(amounts) / len(amounts)
 
                     sd = (
@@ -140,7 +142,7 @@ def run_temperature_test():
             ]
         )
 
-        if not file_exists:
+        if not file_exists: # Makes sure that header gets written only on first run
             writer.writeheader()
 
         writer.writerows(rows)
