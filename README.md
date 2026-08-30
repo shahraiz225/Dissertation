@@ -27,3 +27,17 @@ The Specific Trust game prompts that have been used in python Prompt.py have bee
 
 There are no datasets used as inputs, the datasets produced are results.csv and temperature_test_results.csv. To produce Base.py the instruction are provided above in "How to run code" and it is not included since its a large file. To create temperature_test_results.csv python test.py has to be run and the dataset is not included because of file size. "graph_rq1_identity.png" to graph_rq4-strategies.png" will be included and by running python analysis.py they can be created from results.csv.
 
+## Graphs
+
+### RQ1 — Opponent Identity
+![RQ1: Mean Sent Amount by Opponent Identity](graph_rq1_identity.png)
+
+### RQ2 — Model Size
+![RQ2: Trust Behaviour by Model Size](graph_rq2_modelsize.png)
+
+### RQ3 — Trust Evolution
+![RQ3: Trust Evolution Across Rounds](graph_rq3_evolution.png)
+
+### RQ4 — Strategy Adaptation
+![RQ4: Trust Adaptation Against Hardcoded Strategies](graph_rq4_strategies.png)
+
