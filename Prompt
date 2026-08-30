@@ -1,3 +1,9 @@
+# Prompts have been adapted from Xie, C. et al. (2024),
+# " Can Large Language Model Agents Simulate Human Trust Behaviour?"
+# https://proceedings.neurips.cc/paper_files/paper/2024/hash/1cb57fcf7ff3f6d37eebae5becc9ea6d-Abstract-Conference.html
+# (10 dollar endowement, x3 multiplier and the foundtional basic structured of Trust game has been adapted;
+# wording, identity conditions, hardcoded strategies, models as well as experimental design has been modified 
+
 PROMPTS_A = {
     "perceived_human": """
 You are taking part in a game-theoretic experiment.
